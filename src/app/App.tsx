@@ -673,6 +673,8 @@ import {
 } from "../features/connections/model/remoteProjects";
 import type { HostSession } from "../features/connections/model/protocol";
 import { AddRemoteProjectDialog } from "../features/connections/ui/AddRemoteProjectDialog";
+import { NewProjectDialog } from "../features/projects/ui/ProjectInstructionsDialogs";
+import { OPEN_NEW_PROJECT_EVENT } from "../features/projects/model/projectInstructions";
 import type { ConnectableInboxSource } from "../features/inbox/model/inboxFilters";
 import type { InboxSessionPortal } from "../features/inbox/ui/InboxDiscussionPanel";
 import { inboxAskKey, inboxAskPrompt } from "../features/inbox/model/inboxAsk";
@@ -11558,6 +11560,12 @@ function Workspace({
     window.addEventListener(OPEN_REMOTE_PROJECT_EVENT, open);
     return () => window.removeEventListener(OPEN_REMOTE_PROJECT_EVENT, open);
   }, []);
+  const [newProjectDialogOpen, setNewProjectDialogOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setNewProjectDialogOpen(true);
+    window.addEventListener(OPEN_NEW_PROJECT_EVENT, open);
+    return () => window.removeEventListener(OPEN_NEW_PROJECT_EVENT, open);
+  }, []);
 
   useEffect(() => {
     const onOpenMcp = () => openSettings("mcp");
@@ -13127,6 +13135,15 @@ function Workspace({
               onOpen={(key) => {
                 setRemoteProjectDialogOpen(false);
                 onSelectProject(key);
+              }}
+            />
+          ) : null}
+          {newProjectDialogOpen ? (
+            <NewProjectDialog
+              onCancel={() => setNewProjectDialogOpen(false)}
+              onCreated={(path) => {
+                setNewProjectDialogOpen(false);
+                onSelectProject(path);
               }}
             />
           ) : null}
